@@ -11,6 +11,8 @@ export interface DashboardData {
   userBalance: LeaveBalance | null;
   leaveUsed: number;
   upcomingHoliday: Holiday | null;
+  /** All configured public holidays (employee home: next-holiday card + year calendar). */
+  holidays: Holiday[];
   teamMembersCount: number;
   activeTeamMembers: number;
   teamInfo: Team | null;
@@ -134,6 +136,7 @@ export const useDashboard = (user: any) => {
           userBalance: balance,
           leaveUsed: myUsedLeaves,
           upcomingHoliday: futureHols[0] || null,
+          holidays: hols || [],
           teamMembersCount: visibleEmployees.length,
           activeTeamMembers: presentToday.length,
           teamInfo,

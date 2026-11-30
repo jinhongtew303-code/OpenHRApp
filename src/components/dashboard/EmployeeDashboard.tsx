@@ -1,9 +1,9 @@
 
 import React from 'react';
-import { Network, User, Plus, ArrowRight, MapPin } from 'lucide-react';
+import { User, Plus, ArrowRight, MapPin } from 'lucide-react';
 import { DashboardData } from '../../hooks/dashboard/useDashboard';
 import { DashboardHeader } from './DashboardHeader';
-import { DashboardStats } from './DashboardStats';
+import { NextHolidayCard } from './NextHolidayCard';
 import { WorkdayTodayCard } from './WorkdayTodayCard';
 import { LocationTodayCard } from './LocationTodayCard';
 import { MileageCard } from './MileageCard';
@@ -55,29 +55,14 @@ export const EmployeeDashboard: React.FC<Props> = ({ data, isLoading, onNavigate
         <MileageCard employeeId={data.freshUser.id} employeeName={data.freshUser.name} />
       )}
 
-      <DashboardStats
-        leaveUsed={data.leaveUsed}
-        upcomingHoliday={data.upcomingHoliday}
-        isLoading={isLoading}
-      />
+      {!isLoading && <NextHolidayCard holidays={data.holidays} />}
 
       {/* Employee Specific Content - Mobile Optimized Grid */}
       {!isLoading && (
         <div className="grid grid-cols-2 gap-3 md:gap-4 animate-in slide-in-from-bottom-4">
-           
-           {/* 1. My Team (Top Left) */}
-           <div className="bg-white p-4 rounded-2xl md:rounded-[2rem] border border-slate-100 shadow-sm flex flex-col justify-center gap-1.5 min-h-[90px]">
-              <div className="flex items-center gap-2 text-primary">
-                 <div className="p-1.5 bg-primary-light rounded-lg"><Network size={14} /></div>
-                 <span className="text-[8px] font-semibold uppercase tracking-widest text-slate-400">Team</span>
-              </div>
-              <h3 className="font-semibold text-slate-800 text-xs md:text-sm line-clamp-2 leading-tight pl-1" title={data.myTeamName}>
-                {data.myTeamName}
-              </h3>
-           </div>
 
-           {/* 2. Reports To (Top Right) */}
-           <div className="bg-white p-4 rounded-2xl md:rounded-[2rem] border border-slate-100 shadow-sm flex flex-col justify-center gap-1.5 min-h-[90px]">
+           {/* 1. Reports To */}
+           <div className="col-span-2 bg-white p-4 rounded-2xl md:rounded-[2rem] border border-slate-100 shadow-sm flex flex-col justify-center gap-1.5">
               <div className="flex items-center gap-2 text-primary">
                  <div className="p-1.5 bg-primary-light rounded-lg"><User size={14} /></div>
                  <span className="text-[8px] font-semibold uppercase tracking-widest text-slate-400">Manager</span>
@@ -87,7 +72,7 @@ export const EmployeeDashboard: React.FC<Props> = ({ data, isLoading, onNavigate
               </h3>
            </div>
 
-           {/* 3. Leave Action (Bottom Full Width - Compact) */}
+           {/* 2. Leave Action (Bottom Full Width - Compact) */}
            <button 
              onClick={() => onNavigate('leave', { autoOpen: true })}
              className="col-span-2 w-full py-3.5 px-5 bg-primary text-white rounded-2xl md:rounded-[1.5rem] shadow-lg shadow-primary-light/50 flex items-center justify-between active:scale-[0.98] transition-all group border border-white/10"

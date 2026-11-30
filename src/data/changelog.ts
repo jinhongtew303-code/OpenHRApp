@@ -15,6 +15,14 @@ export interface ChangelogRelease {
 
 export const changelog: ChangelogRelease[] = [
   {
+    date: '2026-11-30',
+    title: 'Public holiday calendar',
+    entries: [
+      { type: 'feature', description: 'Public holiday calendar. Each holiday is now marked as "Fixed by law" (red, 1 of the 5 Employment Act compulsory days) or "Company-chosen" (blue, 1 of the 6 the company picks). In Company Setup → Leaves (and the Holidays tab) the boss sees a full-year calendar with Fixed x/5 and Company x/6 counters, can tap an empty day to add a holiday or a coloured day to change it, and has a one-tap button to add the 4 national fixed holidays (Labour Day, Agong\'s Birthday, National Day, Malaysia Day) for that year. Older holidays without a kind show as Fixed.' },
+      { type: 'improvement', description: 'Employee Home: removed the Leave Used and Team cards. A full-width "Next public holiday" card shows the date, name and how many days away; tapping it opens the full-year holiday calendar. English and 中文.' },
+    ],
+  },
+  {
     date: '2026-11-27',
     title: '30-minute location updates on the team map',
     entries: [

@@ -217,6 +217,12 @@ export interface Holiday {
   name: string;
   isGovernment: boolean;
   type: 'FESTIVAL' | 'ISLAMIC' | 'NATIONAL';
+  /**
+   * Malaysian Employment Act s.60D: 11 paid public holidays a year — 5 fixed
+   * by law, the other 6 chosen by the company. Older rows have no category;
+   * treat those as FIXED (see holidayCategory()).
+   */
+  category?: 'FIXED' | 'COMPANY';
 }
 
 export interface SentEmail {

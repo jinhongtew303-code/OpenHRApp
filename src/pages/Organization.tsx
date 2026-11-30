@@ -20,6 +20,7 @@ import { OrgSystem } from '../components/organization/OrgSystem';
 import { OrgShifts } from '../components/organization/OrgShifts';
 import { OrgNotifications } from '../components/organization/OrgNotifications';
 import HelpButton from '../components/onboarding/HelpButton';
+import { holidayCategory } from '../utils/holidays';
 
 type OrgTab = 'STRUCTURE' | 'TEAMS' | 'PLACEMENT' | 'SHIFTS' | 'WORKFLOW' | 'LEAVES' | 'HOLIDAYS' | 'NOTIFICATIONS' | 'SYSTEM';
 
@@ -79,11 +80,13 @@ const Organization: React.FC<OrganizationProps> = ({ initialTab }) => {
 
   // --- Handlers ---
 
-  const openModal = (type: typeof modalType, index: number | null = null) => {
+  const openModal = (type: typeof modalType, index: number | null = null, presetDate?: string) => {
     setModalType(type);
     setEditIndex(index);
     if (type === 'HOLIDAY') {
-      setHolidayForm(index !== null ? holidays[index] : { name: '', date: '', type: 'FESTIVAL', isGovernment: true });
+      setHolidayForm(index !== null
+        ? { ...holidays[index], category: holidayCategory(holidays[index]) }
+        : { name: '', date: presetDate || '', type: 'NATIONAL', isGovernment: true, category: 'COMPANY' });
     } else if (type === 'TEAM') {
       const team = index !== null ? teams[index] : { name: '', leaderId: '', department: '' };
       setTeamForm(team);
@@ -325,13 +328,25 @@ const Organization: React.FC<OrganizationProps> = ({ initialTab }) => {
            />
         )}
 
-        {activeTab === 'HOLIDAYS' && (
-           <OrgHolidays 
-             holidays={holidays}
-             onAdd={() => openModal('HOLIDAY')}
-             onEdit={(i) => openModal('HOLIDAY', i)}
-             onDelete={(i) => handleDelete('HOLIDAY', i)}
-           />
+        {/* Public holidays sit under Leaves too, so the boss sets leave and
+            holidays in one place; the Holidays tab shows the same panel. */}
+        {(activeTab === 'LEAVES' || activeTab === 'HOLIDAYS') && (
+           <div className={activeTab === 'LEAVES' ? 'mt-8' : ''}>
+             <OrgHolidays
+               holidays={holidays}
+               onAdd={(date) => openModal('HOLIDAY', null, date)}
+               onEdit={(i) => openModal('HOLIDAY', i)}
+               onDelete={(i) => handleDelete('HOLIDAY', i)}
+               onAddMany={async (list) => {
+                 if (!canWrite) {
+                   showToast('Your subscription does not allow modifications. Please upgrade to continue.', 'warning');
+                   return;
+                 }
+                 try { await updateHolidays([...holidays, ...list]); }
+                 catch { showToast('Operation failed.', 'error'); }
+               }}
+             />
+           </div>
         )}
 
         {activeTab === 'NOTIFICATIONS' && (
@@ -360,9 +375,27 @@ const Organization: React.FC<OrganizationProps> = ({ initialTab }) => {
               {modalType === 'HOLIDAY' && (
                  <div className="space-y-4">
                     <div className="space-y-1"><label className="text-[10px] font-semibold text-slate-400 uppercase px-1">Holiday Name</label><input required className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:ring-4 focus:ring-primary-light transition-all" value={holidayForm.name} onChange={e => setHolidayForm({...holidayForm, name: e.target.value})} /></div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4">
                        <div className="space-y-1"><label className="text-[10px] font-semibold text-slate-400 uppercase px-1">Date</label><input type="date" required className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold" value={holidayForm.date} onChange={e => setHolidayForm({...holidayForm, date: e.target.value})} /></div>
-                       <div className="space-y-1"><label className="text-[10px] font-semibold text-slate-400 uppercase px-1">Type</label><select className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold" value={holidayForm.type} onChange={e => setHolidayForm({...holidayForm, type: e.target.value as any})}><option value="NATIONAL">National</option><option value="FESTIVAL">Festival</option><option value="ISLAMIC">Islamic</option></select></div>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[10px] font-semibold text-slate-400 uppercase px-1">Kind</label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {([
+                          { id: 'FIXED', label: 'Fixed by law', hint: '1 of the 5', on: 'bg-rose-500 text-white border-rose-500' },
+                          { id: 'COMPANY', label: 'Company-chosen', hint: '1 of the 6', on: 'bg-blue-500 text-white border-blue-500' },
+                        ] as const).map(opt => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setHolidayForm({ ...holidayForm, category: opt.id })}
+                            className={`py-3 rounded-xl border text-xs font-bold transition-colors ${holidayForm.category === opt.id ? opt.on : 'bg-slate-50 text-slate-500 border-slate-200'}`}
+                          >
+                            {opt.label}
+                            <span className="block text-[10px] font-semibold opacity-75">{opt.hint}</span>
+                          </button>
+                        ))}
+                      </div>
                     </div>
                  </div>
               )}
