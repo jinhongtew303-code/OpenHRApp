@@ -53,17 +53,11 @@ export const AdminDashboard: React.FC<Props> = ({ data, isLoading, onNavigate, o
       : d === 'OUTSIDE' ? (cfg?.dutyLabel3 || 'Outside')
         : (cfg?.dutyLabel1 || 'Office');
 
-  // Late = record flagged LATE, or check-in later than office start + grace.
-  const lateCutoff = (() => {
-    const start = toMinutes(cfg?.officeStartTime);
-    return start == null ? null : start + (cfg?.lateGracePeriod || 0);
-  })();
-  const punchIsLate = (a: Attendance) => {
-    if (a.status === 'LATE') return true;
-    if (lateCutoff == null) return false;
-    const ci = toMinutes(a.checkIn);
-    return ci != null && ci > lateCutoff;
-  };
+  // Late = the status saved at check-in. That check uses the employee's own
+  // shift start (falling back to the company start) and skips Factory/Outside
+  // duty, so it matches the Attendance page. Re-deriving it here from the
+  // company-wide start time wrongly flagged 10:00-shift staff who came at 09:40.
+  const punchIsLate = (a: Attendance) => a.status === 'LATE';
 
   // One row per employee who punched today (an employee can have several punches).
   const byEmp = new Map<string, Attendance[]>();

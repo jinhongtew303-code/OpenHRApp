@@ -15,6 +15,13 @@ export interface ChangelogRelease {
 
 export const changelog: ChangelogRelease[] = [
   {
+    date: '2026-12-01',
+    title: 'Boss board: correct Late tag',
+    entries: [
+      { type: 'fix', description: 'The boss board\'s "Who\'s in today" list and Late count no longer mark staff as late when they arrive before their own shift start. The board now uses the status saved at check-in (which uses the employee\'s shift, e.g. 10:00, and skips Factory/Outside duty), the same as the Attendance page. Before, it re-checked against the company-wide start time, so a 10:00-shift employee arriving at 09:40 showed Late.' },
+    ],
+  },
+  {
     date: '2026-11-30',
     title: 'Public holiday calendar',
     entries: [
